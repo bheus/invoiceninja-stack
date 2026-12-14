@@ -7,9 +7,7 @@ services:
     env_file:
       - ./stack.env
     # PHP 8.5 tracing JIT segfaults at CLI shutdown on arm64; each crash dumped
-    # a ~450MB core into the container layer (~34GB/day).
-    ulimits:
-      core: 0
+    # a ~450MB core into /var/www/html in the container layer (~34GB/day).
     configs:
       - source: disable_jit
         target: /usr/local/etc/php/conf.d/zz-disable-jit.ini
