@@ -6,6 +6,13 @@ services:
     restart: unless-stopped
     env_file:
       - ./stack.env
+    # PHP 8.5 tracing JIT segfaults at CLI shutdown on arm64; each crash dumped
+    # a ~450MB core into the container layer (~34GB/day).
+    ulimits:
+      core: 0
+    configs:
+      - source: disable_jit
+        target: /usr/local/etc/php/conf.d/zz-disable-jit.ini
     volumes:
       - app_public:/var/www/html/public
       - app_storage:/var/www/html/storage
@@ -73,3 +80,8 @@ volumes:
   redis_data:
     external: true
     name: invoiceninja_redis_data
+
+configs:
+  disable_jit:
+    content: |
+      opcache.jit=disable
